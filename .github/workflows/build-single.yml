@@ -56,8 +56,9 @@ jobs:
             https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20261022-release/Clang-14.0.6-20261022.tar.gz
           mkdir -p "$RUNNER_TEMP/zyc"
           tar -xzf /tmp/zyc.tar.gz -C "$RUNNER_TEMP/zyc"
-          CLANG_BIN="$(dirname "$(find "$RUNNER_TEMP/zyc" -path '*/bin/clang' -type f | head -1)")"
+          CLANG_BIN="$(dirname "$(find "$RUNNER_TEMP/zyc" -path '*/bin/clang' \( -type f -o -type l \) | head -1)")"
           [ -x "$CLANG_BIN/clang" ] || { echo "clang not found"; exit 1; }
+          [ -x "$CLANG_BIN/ld.lld" ] || { echo "ld.lld not found"; exit 1; }
           echo "$CLANG_BIN" >> "$GITHUB_PATH"
           "$CLANG_BIN/clang" --version | head -1
 
