@@ -1,0 +1,71 @@
+name: Build kernel (single device)
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Xiaomi SM8250 device
+        required: true
+        type: choice
+        options:
+          - alioth
+          - apollo
+          - cas
+          - cmi
+          - dagu
+          - elish
+          - enuma
+          - lmi
+          - munch
+          - psyche
+          - thyme
+          - umi
+  workflow_call:
+    inputs:
+      device:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev \
+            zip unzip gcc-aarch64-linux-gnu
+
+      - name: Install ZyC clang (ThinLTO)
+        run: |
+          curl -fsSL -o /tmp/zyc.tar.gz \
+            https://github.com/ZyCromerZ/Clang/releases/download/14.0.6-20261022-release/Clang-14.0.6-20261022.tar.gz
+          mkdir -p "$RUNNER_TEMP/zyc"
+          tar -xzf /tmp/zyc.tar.gz -C "$RUNNER_TEMP/zyc"
+          CLANG_BIN="$(dirname "$(find "$RUNNER_TEMP/zyc" -path '*/bin/clang' -type f | head -1)")"
+          [ -x "$CLANG_BIN/clang" ] || { echo "clang not found"; exit 1; }
+          echo "$CLANG_BIN" >> "$GITHUB_PATH"
+          "$CLANG_BIN/clang" --version | head -1
+
+      - name: Build ${{ inputs.device }}
+        run: bash ci/build-kernel.sh "${{ inputs.device }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinaSU-SUSFS-${{ inputs.device }}
+          path: dist/*.zip
+          if-no-files-found: error

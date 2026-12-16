@@ -1,3 +1,6 @@
 [submodule "FinaSU"]
 	path = FinaSU
 	url = https://github.com/LyraVoid/FinaSU.git
+[submodule "AnyKernel3"]
+	path = AnyKernel3
+	url = https://github.com/osm0sis/AnyKernel3.git
