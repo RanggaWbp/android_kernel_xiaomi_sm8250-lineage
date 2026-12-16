@@ -1,0 +1,3 @@
+[submodule "FinaSU"]
+	path = FinaSU
+	url = https://github.com/LyraVoid/FinaSU.git
